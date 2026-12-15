@@ -6,8 +6,8 @@
   --color-rift-gold: #c8aa6e;
   --color-rift-gold-light: #f0e6d2;
   --color-rift-teal: #0ac8b9;
-  --font-display: var(--font-cinzel);
-  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: "Cinzel", serif;
+  --font-sans: "Barlow Semi Condensed", system-ui, sans-serif;
 }
 
 body {
@@ -57,7 +57,7 @@ body {
   inset: auto 0 6vh 0;
   z-index: -1;
   text-align: center;
-  font-family: var(--font-cinzel);
+  font-family: "Cinzel", serif;
   font-weight: 800;
   font-size: clamp(4rem, 17vw, 14rem);
   line-height: 1;
