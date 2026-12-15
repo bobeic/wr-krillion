@@ -72,7 +72,7 @@ const TIER_KEY: Record<Tier, string> = { Iron: 'iron', Gold: 'gold', Master: 'ma
 const HOLD = (t: Tier) => (t === 'Rank 1' ? 2600 : 1200);
 
 /** The tier stamp after an answer locks in. Ceremony escalates with rarity; the diamond is the rail's marker. */
-function TierReveal({ tier }: { tier: Tier }) {
+export function TierReveal({ tier }: { tier: Tier }) {
   const k = TIER_KEY[tier];
   return (
     <div className="reveal" data-tier={k} style={{ '--tier': tierColor(tier) } as React.CSSProperties}>
@@ -83,8 +83,8 @@ function TierReveal({ tier }: { tier: Tier }) {
         {(k === 'master' || k === 'challenger' || k === 'rank1') && <span className="reveal-ring" />}
         {(k === 'challenger' || k === 'rank1') && <span className="reveal-ring reveal-ring-2" />}
       </div>
-      <div className="reveal-name font-display font-extrabold">{tier}</div>
       </div>
+      <div className="reveal-name font-display font-extrabold">{tier}</div>
       {k === 'rank1' && <div className="reveal-sub font-display">One in a krillion</div>}
     </div>
   );
