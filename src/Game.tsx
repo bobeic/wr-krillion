@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { promptsFor, todayKey, ENTITIES, POINTS, RANKS, rankFor, tierColor, type Tier } from './daily';
+import { promptsFor, todayKey, ENTITIES, POINTS, RANKS, rankFor, tierColor, type Tier, type Prompt } from './daily';
 import { resolve } from './match';
 
 const SECONDS = 30;
@@ -65,6 +65,14 @@ const Badge = ({ tier }: { tier: Tier }) => (
     {tier} +{POINTS[tier]}
   </span>
 );
+
+/** Where the answer sits among the prompt's valid answers (stored most obvious first). */
+function rarity(p: Prompt, id: string) {
+  const n = p.answers.length;
+  const i = p.answers.findIndex(([a]) => a === id);
+  if (p.answers[i][1] === 'Rank 1') return `The rarest of ${n} valid answers`;
+  return `Rarer than ${Math.round((100 * i) / (n - 1))}% of the ${n} valid answers`;
+}
 
 export default function Game() {
   const date = todayKey();
@@ -189,8 +197,9 @@ export default function Game() {
           </div>
         </div>
       )}
-      <h1 className="font-display text-5xl sm:text-6xl font-extrabold text-center tracking-widest bg-gradient-to-b from-rift-gold-light to-rift-gold bg-clip-text text-transparent">LADDER</h1>
-      <p className="mt-2 mb-8 text-center text-rift-gold/80 text-lg">Seven Wild Rift prompts. The rarer your answer, the higher you climb.</p>
+      <h1 className={`font-display font-extrabold text-center tracking-widest text-rift-gold-light transition-[font-size] duration-500 ${started && !done ? 'text-3xl mb-4' : 'text-5xl sm:text-6xl'}`}
+        style={{ textShadow: '0 2px 0 #785a28' }}>LADDER</h1>
+      {!(started && !done) && <p className="mt-2 mb-8 text-center text-rift-gold/80 text-lg">Seven Wild Rift prompts. The rarer your answer, the higher you climb.</p>}
 
       <div className="p-4 sm:p-6 bg-rift-panel/85 backdrop-blur-sm border border-rift-gold/40 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
         {!started && !done && (
@@ -222,12 +231,13 @@ export default function Game() {
                   {flash.tier}
                 </div>
                 <div className="font-display text-rift-gold-light">+{POINTS[flash.tier]} LP</div>
+                <div className="text-sm text-rift-gold/70">{rarity(prompt, flash.id)}</div>
               </div>
             ) : (
               <form onSubmit={submit} className="flex gap-2 justify-center">
                 <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} aria-label="Your answer"
-                  className="border border-rift-gold/60 px-3 py-2 w-64 bg-rift-navy text-rift-gold-light focus:outline-none focus:border-rift-teal" />
-                <button className="font-display border border-rift-teal bg-rift-teal/15 hover:bg-rift-teal/30 text-rift-teal px-4">Lock in</button>
+                  className="border border-rift-gold/60 px-3 py-2 w-64 min-w-0 flex-1 sm:flex-none bg-rift-navy text-rift-gold-light focus:outline-none focus:border-rift-teal" />
+                <button className="font-display border border-rift-teal bg-rift-teal/15 hover:bg-rift-teal/30 text-rift-teal px-4 whitespace-nowrap">Lock in</button>
                 <button type="button" onClick={() => record(null)} className="text-rift-gold/60 hover:text-rift-gold px-2">Skip</button>
               </form>
             )}

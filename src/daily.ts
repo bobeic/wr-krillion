@@ -8,8 +8,8 @@ export const ENTITIES = DATA.entities as Record<Prompt['kind'], Record<string, {
 export const POINTS = DATA.points as Record<Tier, number>;
 
 export const RANKS = [
-  ['Iron', '#7a7a7a'], ['Bronze', '#b07040'], ['Silver', '#b4c3cd'], ['Gold', '#e6b450'], ['Platinum', '#3cb4a0'],
-  ['Emerald', '#2ecc71'], ['Diamond', '#5a8cff'], ['Master', '#b45ad2'], ['Grandmaster', '#e05050'], ['Challenger', '#f5d76e'],
+  ['Iron', '#8a8a8a'], ['Bronze', '#b07040'], ['Silver', '#b4c3cd'], ['Gold', '#e6b450'], ['Platinum', '#3cb4a0'],
+  ['Emerald', '#2ecc71'], ['Diamond', '#5a8cff'], ['Master', '#b45ad2'], ['Grandmaster', '#e05050'], ['Challenger', '#8fe3ff'],
 ] as const;
 
 /** 7 answers × 100 max = 700; ten equal bands from Iron to Challenger. */
