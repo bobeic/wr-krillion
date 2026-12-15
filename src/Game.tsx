@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { promptsFor, todayKey, ENTITIES, POINTS, rankFor, tierColor, type Tier } from './daily';
+import { promptsFor, todayKey, ENTITIES, POINTS, RANKS, rankFor, tierColor, type Tier } from './daily';
 import { resolve } from './match';
 
 const SECONDS = 30;
@@ -16,6 +16,48 @@ function Countdown() {
   const s = Math.max(0, Math.floor((next.getTime() - now) / 1000));
   const pad = (n: number) => String(n).padStart(2, '0');
   return <span className="font-display text-rift-teal">{pad(Math.floor(s / 3600))}:{pad(Math.floor((s % 3600) / 60))}:{pad(s % 60)}</span>;
+}
+
+const MAX_LP = 700;
+const EMOJI: Record<Tier, string> = { Iron: '⬛', Gold: '🟨', Master: '🟪', Challenger: '🟦', 'Rank 1': '🌟' };
+
+/** Animates a number toward its target; jumps straight there when the player prefers reduced motion. */
+function useCountUp(target: number) {
+  const [shown, setShown] = useState(target);
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(target);
+    const from = shown;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - start) / 1200);
+      setShown(Math.round(from + (target - from) * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target]);
+  return shown;
+}
+
+/** The ladder beside the game: ten rank bands, the ones you've reached lit, and your marker riding up them. */
+function ClimbRail({ score }: { score: number }) {
+  const f = Math.min(score, MAX_LP - 1) / MAX_LP;
+  const [rank, color] = rankFor(score);
+  return (
+    <div className="sticky top-6 h-[min(32rem,75vh)] w-3 sm:w-4 shrink-0" aria-hidden>
+      <div className="absolute inset-0 flex flex-col-reverse overflow-hidden rounded-full ring-1 ring-rift-gold/30">
+        {RANKS.map(([name, c], i) => (
+          <div key={name} className="flex-1 transition-opacity duration-700" style={{ background: c, opacity: f * 10 >= i ? 1 : 0.18 }} />
+        ))}
+      </div>
+      <div className="climb-marker absolute left-1/2 -translate-x-1/2 translate-y-1/2" style={{ bottom: `${f * 100}%` }}>
+        <div className="w-5 h-5 sm:w-6 sm:h-6 rotate-45 border-2 border-rift-gold-light shadow-[0_0_14px_currentColor]" style={{ background: color, color }} />
+        <div className="hidden lg:block absolute left-8 top-1/2 -translate-y-1/2 whitespace-nowrap font-display text-sm" style={{ color }}>{rank}</div>
+      </div>
+    </div>
+  );
 }
 
 const Badge = ({ tier }: { tier: Tier }) => (
@@ -99,13 +141,58 @@ export default function Game() {
 
   const score = results.reduce((s, r) => s + (r ? POINTS[r.tier] : 0), 0);
   const [rank, rankColor] = rankFor(score);
+  const shownLP = useCountUp(score);
+
+  // A promotion moment whenever a new answer lifts you into a higher rank (not on loading a saved run).
+  const [promoted, setPromoted] = useState<string | null>(null);
+  const lastRank = useRef<string | null>(null);
+  useEffect(() => {
+    if (lastRank.current && started && rank !== lastRank.current) {
+      setPromoted(rank);
+      const t = setTimeout(() => setPromoted(null), 2200);
+      lastRank.current = rank;
+      return () => clearTimeout(t);
+    }
+    lastRank.current = rank;
+  }, [rank, started]);
+
+  const [shared, setShared] = useState(false);
+  const share = async () => {
+    const text = [
+      `Wild Rift Krillion ${practice ? '(practice)' : date}`,
+      `${rank}, ${score} LP`,
+      results.map((r) => (r ? EMOJI[r.tier] : '⬜')).join(''),
+      location.origin + location.pathname,
+    ].join('\n');
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else {
+        await navigator.clipboard.writeText(text);
+        setShared(true);
+        setTimeout(() => setShared(false), 2000);
+      }
+    } catch {} // share sheet dismissed
+  };
 
   return (
-    <main className="max-w-2xl w-full mx-auto px-3 py-10">
+    <main className="max-w-3xl w-full mx-auto px-3 py-8 flex gap-4 sm:gap-10 overflow-x-clip">
+      <div className="climb-sky" style={{ backgroundPositionY: `${100 - (Math.min(score, MAX_LP) / MAX_LP) * 100}%` }} />
+      <div className="rank-watermark" style={{ color: rankColor }} aria-hidden>{rank}</div>
+      <ClimbRail score={score} />
+      <div className="flex-1 min-w-0 relative">
+      {promoted && (
+        <div role="status" className="fixed inset-0 z-20 pointer-events-none grid items-end justify-items-center pb-[14vh]">
+          <div className="promote-flash absolute inset-0" style={{ background: `radial-gradient(circle at 50% 80%, ${rankColor}55, transparent 60%)` }} />
+          <div className="promote relative text-center font-display font-extrabold px-4" style={{ color: rankColor, textShadow: '0 2px 0 #010a13, 0 0 30px #010a13' }}>
+            <div className="text-xl sm:text-2xl text-rift-gold-light">Promoted to</div>
+            <div className="text-5xl sm:text-7xl">{promoted}</div>
+          </div>
+        </div>
+      )}
       <h1 className="font-display text-5xl sm:text-6xl font-extrabold text-center tracking-widest bg-gradient-to-b from-rift-gold-light to-rift-gold bg-clip-text text-transparent">LADDER</h1>
-      <p className="mt-2 mb-8 text-center text-rift-gold/80">Seven Wild Rift prompts. The rarer your answer, the higher you climb.</p>
+      <p className="mt-2 mb-8 text-center text-rift-gold/80 text-lg">Seven Wild Rift prompts. The rarer your answer, the higher you climb.</p>
 
-      <div className="p-4 sm:p-6 bg-rift-panel/80 border border-rift-gold/40 shadow-[0_0_30px_rgba(10,200,185,0.15)]">
+      <div className="p-4 sm:p-6 bg-rift-panel/85 backdrop-blur-sm border border-rift-gold/40 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
         {!started && !done && (
           <div className="text-center space-y-4">
             <p>Every answer that fits counts, but obvious picks barely move you. {SECONDS} seconds per prompt; wrong guesses only cost time.</p>
@@ -122,14 +209,19 @@ export default function Game() {
         {started && !done && (
           <div className="space-y-4">
             <div className="flex justify-between text-sm text-rift-gold/70">
-              <span>{practice ? 'Practice · ' : ''}Prompt {idx + 1} / {prompts.length}</span>
-              <span className={left <= 5 ? 'text-red-400' : ''}>{left}s</span>
+              <span>{practice ? 'Practice, prompt' : 'Prompt'} {idx + 1} of {prompts.length}</span>
+              <span className="font-display text-rift-gold-light">{shownLP} LP</span>
+              <span className={`tabular-nums ${left <= 5 ? 'text-red-400' : ''}`}>{left}s</span>
             </div>
             <div className="h-1 bg-rift-navy"><div className="h-1 bg-rift-teal transition-all" style={{ width: `${(left / SECONDS) * 100}%` }} /></div>
             <h2 className="font-display text-2xl text-center">{prompt.text}</h2>
             {flash ? (
-              <div className="text-center text-xl">
-                {ENTITIES[prompt.kind][flash.id].name} <Badge tier={flash.tier} />
+              <div className="text-center space-y-1" aria-live="polite">
+                <div className="text-xl">{ENTITIES[prompt.kind][flash.id].name}</div>
+                <div className="stamp font-display text-4xl font-extrabold" style={{ color: tierColor(flash.tier), textShadow: `0 0 18px ${tierColor(flash.tier)}` }}>
+                  {flash.tier}
+                </div>
+                <div className="font-display text-rift-gold-light">+{POINTS[flash.tier]} LP</div>
               </div>
             ) : (
               <form onSubmit={submit} className="flex gap-2 justify-center">
@@ -146,8 +238,12 @@ export default function Game() {
         {done && (
           <div className="space-y-5">
             <div className="text-center">
-              <div className="font-display text-4xl font-extrabold" style={{ color: rankColor }}>{rank}</div>
-              <div className="text-rift-gold/80">{score} / 700 LP</div>
+              <div className="stamp font-display text-4xl sm:text-5xl font-extrabold break-words" style={{ color: rankColor, textShadow: `0 0 24px ${rankColor}` }}>{rank}</div>
+              <div className="text-rift-gold/80 text-lg">{shownLP} of {MAX_LP} LP</div>
+              <div className="text-2xl tracking-widest mt-2" aria-label="Your answers by tier">{results.map((r) => (r ? EMOJI[r.tier] : '⬜')).join('')}</div>
+              <button onClick={share} className="mt-3 font-display tracking-wider border border-rift-teal bg-rift-teal/15 hover:bg-rift-teal/30 text-rift-teal px-6 py-2">
+                {shared ? 'Copied to clipboard' : 'Share result'}
+              </button>
             </div>
             <ul className="space-y-3">
               {prompts.map((p, i) => {
@@ -160,7 +256,7 @@ export default function Game() {
                       {r ? <>{ENTITIES[p.kind][r.id].name} <Badge tier={r.tier} /></> : <span className="text-rift-gold/50">No answer</span>}
                     </div>
                     <div className="text-xs text-rift-gold/60">
-                      Rank 1 answer: {ENTITIES[p.kind][top[0]].name} · {p.answers.length} valid answers
+                      Rank 1 was {ENTITIES[p.kind][top[0]].name}, out of {p.answers.length} valid answers
                     </div>
                   </li>
                 );
@@ -175,6 +271,7 @@ export default function Game() {
             <p className="text-center text-sm text-rift-gold/60">Next daily climb in <Countdown /></p>
           </div>
         )}
+      </div>
       </div>
     </main>
   );
