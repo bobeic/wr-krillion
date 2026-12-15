@@ -72,13 +72,14 @@ const TIER_KEY: Record<Tier, string> = { Iron: 'iron', Gold: 'gold', Master: 'ma
 const HOLD = (t: Tier) => (t === 'Rank 1' ? 2600 : 1200);
 
 /** The tier stamp after an answer locks in. Ceremony escalates with rarity; the diamond is the rail's marker. */
-function TierReveal({ tier }: { tier: Tier }) {
+export function TierReveal({ tier }: { tier: Tier }) {
   const k = TIER_KEY[tier];
   return (
     <div className="reveal" data-tier={k} style={{ '--tier': tierColor(tier) } as React.CSSProperties}>
       <div className="reveal-core">
       <div className="reveal-emblem" aria-hidden>
         {k === 'rank1' && <span className="reveal-rays" />}
+        {k === 'rank1' && [0, 1, 2].map((i) => <span key={i} className="reveal-shock" />)}
         <span className="reveal-diamond" />
         {(k === 'master' || k === 'challenger' || k === 'rank1') && <span className="reveal-ring" />}
         {(k === 'challenger' || k === 'rank1') && <span className="reveal-ring reveal-ring-2" />}
@@ -227,7 +228,7 @@ export default function Game() {
       {!(started && !done) && <p className="mt-2 mb-8 text-center text-rift-gold/80 text-lg">Seven Wild Rift prompts. The rarer your answer, the higher you climb.</p>}
 
       {flash?.tier === 'Rank 1' && (
-        <div className="rank1-screen" aria-hidden><span /><span /><span /></div>
+        <div className="rank1-screen" aria-hidden />
       )}
       <div className={`${flash?.tier === 'Rank 1' ? 'rank1-shake ' : ''}p-4 sm:p-6 bg-rift-panel/85 backdrop-blur-sm border border-rift-gold/40 shadow-[0_0_40px_rgba(0,0,0,0.5)]`}>
         {!started && !done && (
