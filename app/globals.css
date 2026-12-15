@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --color-rift-navy: #010a13;
+  --color-rift-panel: #0a1428;
+  --color-rift-gold: #c8aa6e;
+  --color-rift-gold-light: #f0e6d2;
+  --color-rift-teal: #0ac8b9;
+  --font-display: var(--font-cinzel);
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-rift-navy);
+  color: var(--color-rift-gold-light);
+  min-height: 100vh;
+}
+
+/* The ranked ladder as one tall backdrop: Iron at the bottom, Challenger at the top. The view scrolls up it as LP
+   grows (background-position is set from the score). Colours are the rank colours sunk into the navy for legibility. */
+.climb-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(
+    to top,
+    color-mix(in oklab, #7a7a7a 58%, #010a13),
+    color-mix(in oklab, #b07040 58%, #010a13),
+    color-mix(in oklab, #b4c3cd 58%, #010a13),
+    color-mix(in oklab, #e6b450 58%, #010a13),
+    color-mix(in oklab, #3cb4a0 58%, #010a13),
+    color-mix(in oklab, #2ecc71 58%, #010a13),
+    color-mix(in oklab, #5a8cff 58%, #010a13),
+    color-mix(in oklab, #b45ad2 58%, #010a13),
+    color-mix(in oklab, #e05050 58%, #010a13),
+    color-mix(in oklab, #f5d76e 58%, #010a13)
+  );
+  background-size: 100% 1000%;
+  transition: background-position 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.climb-marker {
+  transition: bottom 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A darkening vignette keeps the panel readable over the brighter ranks. */
+.climb-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(1, 10, 19, 0.75) 100%);
+}
+
+/* Huge rank name behind everything: the screen itself says where you are. */
+.rank-watermark {
+  position: fixed;
+  inset: auto 0 6vh 0;
+  z-index: -1;
+  text-align: center;
+  font-family: var(--font-cinzel);
+  font-weight: 800;
+  font-size: clamp(4rem, 17vw, 14rem);
+  line-height: 1;
+  opacity: 0.14;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: color 1.6s ease;
+}
+
+@keyframes flash {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.promote-flash { animation: flash 2.2s ease-out both; }
+
+@keyframes stamp {
+  0% { transform: scale(2.4) rotate(-6deg); opacity: 0; }
+  60% { transform: scale(0.94) rotate(1deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+.stamp { animation: stamp 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+
+@keyframes promote {
+  0% { transform: translateY(12px); opacity: 0; letter-spacing: 0.5em; }
+  20%, 80% { transform: translateY(0); opacity: 1; letter-spacing: 0.12em; }
+  100% { transform: translateY(-8px); opacity: 0; letter-spacing: 0.12em; }
+}
+.promote { animation: promote 2.2s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .climb-sky, .climb-marker { transition: none; }
+  .stamp, .promote, .promote-flash { animation-duration: 0.01ms; }
+  .rank-watermark { transition: none; }
+}
