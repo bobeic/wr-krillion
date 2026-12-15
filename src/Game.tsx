@@ -61,17 +61,42 @@ function ClimbRail({ score }: { score: number }) {
 }
 
 const Badge = ({ tier }: { tier: Tier }) => (
-  <span className="font-display text-xs px-2 py-0.5 border" style={{ color: tierColor(tier), borderColor: tierColor(tier) }}>
+  <span className="font-display text-xs px-2 py-0.5 border inline-flex items-center gap-1.5" style={{ color: tierColor(tier), borderColor: tierColor(tier) }}>
+    <span aria-hidden className={`size-1.5 rotate-45 border border-current ${tier === 'Rank 1' ? 'bg-current' : ''}`} />
     {tier} +{POINTS[tier]}
   </span>
 );
+
+const TIER_KEY: Record<Tier, string> = { Iron: 'iron', Gold: 'gold', Master: 'master', Challenger: 'challenger', 'Rank 1': 'rank1' };
+/** How long a reveal holds before the next prompt: Rank 1 gets time to land. */
+const HOLD = (t: Tier) => (t === 'Rank 1' ? 2600 : 1200);
+
+/** The tier stamp after an answer locks in. Ceremony escalates with rarity; the diamond is the rail's marker. */
+function TierReveal({ tier }: { tier: Tier }) {
+  const k = TIER_KEY[tier];
+  return (
+    <div className="reveal" data-tier={k} style={{ '--tier': tierColor(tier) } as React.CSSProperties}>
+      <div className="reveal-core">
+      <div className="reveal-emblem" aria-hidden>
+        {k === 'rank1' && <span className="reveal-rays" />}
+        <span className="reveal-diamond" />
+        {(k === 'master' || k === 'challenger' || k === 'rank1') && <span className="reveal-ring" />}
+        {(k === 'challenger' || k === 'rank1') && <span className="reveal-ring reveal-ring-2" />}
+      </div>
+      <div className="reveal-name font-display font-extrabold">{tier}</div>
+      </div>
+      {k === 'rank1' && <div className="reveal-sub font-display">One in a krillion</div>}
+    </div>
+  );
+}
 
 /** Where the answer sits among the prompt's valid answers (stored most obvious first). */
 function rarity(p: Prompt, id: string) {
   const n = p.answers.length;
   const i = p.answers.findIndex(([a]) => a === id);
   if (p.answers[i][1] === 'Rank 1') return `The rarest of ${n} valid answers`;
-  return `Rarer than ${Math.round((100 * i) / (n - 1))}% of the ${n} valid answers`;
+  if (i === 0) return `The most common of ${n} valid answers`;
+  return `Rarer than ${Math.min(99, Math.round((100 * i) / (n - 1)))}% of the ${n} valid answers`;
 }
 
 export default function Game() {
@@ -128,7 +153,7 @@ export default function Game() {
     const hit = prompt.answers.find(([a]) => a === id);
     if (hit) {
       setFlash({ id: hit[0], tier: hit[1] });
-      setTimeout(() => record({ id: hit[0], tier: hit[1] }), 1200);
+      setTimeout(() => record({ id: hit[0], tier: hit[1] }), HOLD(hit[1]));
     } else {
       setMsg(id ? `${ents[id].name} doesn't fit` : 'Not recognised');
       setInput('');
@@ -201,7 +226,10 @@ export default function Game() {
         style={{ textShadow: '0 2px 0 #785a28' }}>LADDER</h1>
       {!(started && !done) && <p className="mt-2 mb-8 text-center text-rift-gold/80 text-lg">Seven Wild Rift prompts. The rarer your answer, the higher you climb.</p>}
 
-      <div className="p-4 sm:p-6 bg-rift-panel/85 backdrop-blur-sm border border-rift-gold/40 shadow-[0_0_40px_rgba(0,0,0,0.5)]">
+      {flash?.tier === 'Rank 1' && (
+        <div className="rank1-screen" aria-hidden><span /><span /><span /></div>
+      )}
+      <div className={`${flash?.tier === 'Rank 1' ? 'rank1-shake ' : ''}p-4 sm:p-6 bg-rift-panel/85 backdrop-blur-sm border border-rift-gold/40 shadow-[0_0_40px_rgba(0,0,0,0.5)]`}>
         {!started && !done && (
           <div className="text-center space-y-4">
             <p>Every answer that fits counts, but obvious picks barely move you. {SECONDS} seconds per prompt; wrong guesses only cost time.</p>
@@ -227,9 +255,7 @@ export default function Game() {
             {flash ? (
               <div className="text-center space-y-1" aria-live="polite">
                 <div className="text-xl">{ENTITIES[prompt.kind][flash.id].name}</div>
-                <div className="stamp font-display text-4xl font-extrabold" style={{ color: tierColor(flash.tier), textShadow: `0 0 18px ${tierColor(flash.tier)}` }}>
-                  {flash.tier}
-                </div>
+                <TierReveal tier={flash.tier} />
                 <div className="font-display text-rift-gold-light">+{POINTS[flash.tier]} LP</div>
                 <div className="text-sm text-rift-gold/70">{rarity(prompt, flash.id)}</div>
               </div>
