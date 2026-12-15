@@ -135,20 +135,19 @@ body {
 /* Rank 1: white-hot. Rays turn behind the emblem, the name slams in, then the subtitle. */
 .reveal[data-tier="rank1"] .reveal-name {
   font-size: 2.75rem; color: #fff;
-  text-shadow: 0 0 12px #fff, 0 0 32px #8fe3ff, 0 0 60px #e6b450;
+  text-shadow: 0 0 16px rgba(230, 180, 80, 0.55);
   animation: slam 600ms var(--ease-out) both;
 }
 .reveal[data-tier="rank1"] .reveal-diamond {
   width: 7rem; height: 7rem; border-color: #fff;
   background: color-mix(in oklab, #e6b450 30%, transparent);
-  box-shadow: 0 0 40px rgba(230, 180, 80, 0.6);
   animation: emblem-in 600ms var(--ease-out) both;
 }
 .reveal[data-tier="rank1"] .reveal-ring { width: 7rem; height: 7rem; border-color: #fff; }
 .reveal-rays {
   position: absolute; top: 50%; left: 50%; margin: -9rem 0 0 -9rem; /* out of the grid track so it can't push the emblem off-centre */
   width: 18rem; height: 18rem; border-radius: 50%;
-  background: repeating-conic-gradient(rgba(255, 240, 200, 0.22) 0deg 6deg, transparent 6deg 24deg);
+  background: repeating-conic-gradient(rgba(255, 240, 200, 0.1) 0deg 5deg, transparent 5deg 30deg);
   mask: radial-gradient(circle, #000 20%, transparent 70%);
   animation: rays-in 600ms var(--ease-out) both, spin 12s linear infinite;
 }
@@ -161,7 +160,7 @@ body {
 .rank1-screen { position: fixed; inset: 0; z-index: 15; pointer-events: none; display: grid; place-items: center; }
 .rank1-screen::before {
   content: ""; position: absolute; inset: 0;
-  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.5), transparent 60%);
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.3), transparent 60%);
   animation: flash 900ms var(--ease-out) both;
 }
 .rank1-screen > span {
