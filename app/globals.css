@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-rift-navy: #010a13;
+  --color-rift-panel: #0a1428;
+  --color-rift-gold: #c8aa6e;
+  --color-rift-gold-light: #f0e6d2;
+  --color-rift-teal: #0ac8b9;
+  --font-display: var(--font-cinzel);
+}
+
+body {
+  background: radial-gradient(ellipse at top, #0a323c 0%, var(--color-rift-navy) 60%) fixed;
+  color: var(--color-rift-gold-light);
+  min-height: 100vh;
+}
