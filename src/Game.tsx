@@ -86,7 +86,6 @@ export function TierReveal({ tier }: { tier: Tier }) {
       </div>
       <div className="reveal-name font-display font-extrabold">{tier}</div>
       </div>
-      {k === 'rank1' && <div className="reveal-sub font-display">One in a krillion</div>}
     </div>
   );
 }

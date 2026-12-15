@@ -132,7 +132,7 @@ body {
 .reveal-ring-2 { animation-delay: 300ms; }
 .reveal[data-tier="challenger"] .reveal-diamond { background: color-mix(in oklab, var(--tier) 26%, transparent); }
 
-/* Rank 1: white-hot. Rays turn behind the emblem, the name slams in, then the subtitle. */
+/* Rank 1: white-hot. Rays turn behind the emblem and the name slams in. */
 .reveal[data-tier="rank1"] .reveal-name {
   font-size: 2.75rem; color: #fff;
   text-shadow: 0 0 16px rgba(230, 180, 80, 0.55);
@@ -150,10 +150,6 @@ body {
   background: repeating-conic-gradient(rgba(255, 240, 200, 0.1) 0deg 5deg, transparent 5deg 30deg);
   mask: radial-gradient(circle, #000 20%, transparent 70%);
   animation: rays-in 600ms var(--ease-out) both, spin 12s linear infinite;
-}
-.reveal-sub {
-  position: relative; margin-top: 0.25rem; font-size: 0.9rem; letter-spacing: 0.2em; color: #e6b450;
-  animation: fade-in 400ms var(--ease-out) 500ms both;
 }
 
 /* Rank 1 takes the screen: a white flash, shockwaves from the emblem, then the panel shudders on impact. */
@@ -195,7 +191,7 @@ body {
   .stamp, .promote, .promote-flash { animation-duration: 0.01ms; }
   .rank-watermark { transition: none; }
   /* Fewer, gentler: tiers still fade in and keep their colour, but nothing moves, spins or shakes. */
-  .reveal-name, .reveal-diamond, .reveal-sub { animation: fade-in 200ms ease-out both !important; }
+  .reveal-name, .reveal-diamond { animation: fade-in 200ms ease-out both !important; }
   .reveal-ring, .reveal-rays, .reveal-shock, .reveal-diamond::after { display: none; }
   .rank1-shake { animation: none; }
 }
