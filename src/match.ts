@@ -36,3 +36,18 @@ export function resolve(guess: string, entities: Record<string, Entity>, prefer:
   }
   return best;
 }
+
+/** Looser than resolve, for a "Did you mean" hint after a miss: a name the guess starts, or the closest within a third of its length. */
+export function suggest(guess: string, entities: Record<string, Entity>): string | null {
+  const g = normalize(guess);
+  if (g.length < 3) return null;
+  let best: string | null = null;
+  let bestD = Infinity;
+  for (const [id, e] of Object.entries(entities)) {
+    for (const f of [e.name, ...e.aliases].map(normalize)) {
+      const d = f.startsWith(g) ? 0 : distance(g, f);
+      if (d <= Math.max(2, Math.floor(f.length / 3)) && d < bestD) [best, bestD] = [id, d];
+    }
+  }
+  return best;
+}

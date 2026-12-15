@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { promptsFor, todayKey, ENTITIES, POINTS, RANKS, rankFor, tierColor, type Tier, type Prompt } from './daily';
-import { resolve } from './match';
+import { resolve, suggest } from './match';
 
 const SECONDS = 30;
 type Result = { id: string; tier: Tier } | null;
@@ -110,6 +110,7 @@ export default function Game() {
   const [started, setStarted] = useState(false);
   const [input, setInput] = useState('');
   const [msg, setMsg] = useState('');
+  const [hint, setHint] = useState<string | null>(null); // "Did you mean" after a miss
   const [left, setLeft] = useState(SECONDS);
   const [flash, setFlash] = useState<Result>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -132,6 +133,7 @@ export default function Game() {
     if (!practice) localStorage.setItem(saveKey, JSON.stringify(next));
     setInput('');
     setMsg('');
+    setHint(null);
     setLeft(SECONDS);
     setFlash(null);
   };
@@ -147,15 +149,21 @@ export default function Game() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    guess(!input.trim() && hint ? hint : input); // a miss clears the box, so Enter on an empty box takes the hint
+  };
+  const guess = (text: string) => {
     if (flash) return;
     const ents = ENTITIES[prompt.kind];
-    const id = resolve(input, ents, prompt.answers.map(([a]) => a));
+    const id = resolve(text, ents, prompt.answers.map(([a]) => a));
+    setHint(null);
     const hit = prompt.answers.find(([a]) => a === id);
     if (hit) {
       setFlash({ id: hit[0], tier: hit[1] });
       setTimeout(() => record({ id: hit[0], tier: hit[1] }), HOLD(hit[1]));
     } else {
-      setMsg(id ? `${ents[id].name} doesn't fit` : 'Not recognised');
+      const s = id ? null : suggest(text, ents);
+      setMsg(id ? `${ents[id].name} doesn't fit` : s ? '' : 'Not recognised');
+      setHint(s && ents[s].name);
       setInput('');
     }
   };
@@ -267,7 +275,11 @@ export default function Game() {
                 <button type="button" onClick={() => record(null)} className="text-rift-gold/60 hover:text-rift-gold px-2">Skip</button>
               </form>
             )}
-            <p className="text-center text-red-400 h-5">{msg}</p>
+            <p className="text-center text-red-400 h-5">
+              {hint ? (
+                <button type="button" onClick={() => guess(hint)} className="text-rift-teal hover:underline">Did you mean {hint}?</button>
+              ) : msg}
+            </p>
           </div>
         )}
 
