@@ -18,3 +18,9 @@ assert.equal(resolve("dominik's regards", E), 'dominiks-regards'); // straight v
 assert.equal(resolve('vx', E), null); // short names need an exact match
 assert.equal(resolve('', E), null);
 console.log('ok');
+import { suggest } from './match.ts';
+assert.equal(suggest('miss for', E), 'miss-fortune'); // prefix
+assert.equal(suggest('mis fotrune', E), 'miss-fortune'); // too far for resolve, close enough to hint
+assert.equal(resolve('mis fotrune', E), null);
+assert.equal(suggest('zzzzzz', E), null);
+console.log('suggest ok');
