@@ -37,17 +37,24 @@ export function resolve(guess: string, entities: Record<string, Entity>, prefer:
   return best;
 }
 
-/** Looser than resolve, for a "Did you mean" hint after a miss: a name the guess starts, or the closest within a third of its length. */
+/**
+ * Looser than resolve, for a "Did you mean" hint after a miss: a name (or one word of it) the guess starts,
+ * or the closest within tolerance. No hint when two entities tie, so "orb" or "boots" suggest nothing.
+ */
 export function suggest(guess: string, entities: Record<string, Entity>): string | null {
   const g = normalize(guess);
   if (g.length < 3) return null;
-  let best: string | null = null;
+  const near = (f: string, tol: number) => (f.startsWith(g) ? 0 : distance(g, f) <= tol ? distance(g, f) : Infinity);
+  let best: string[] = [];
   let bestD = Infinity;
   for (const [id, e] of Object.entries(entities)) {
-    for (const f of [e.name, ...e.aliases].map(normalize)) {
-      const d = f.startsWith(g) ? 0 : distance(g, f);
-      if (d <= Math.max(2, Math.floor(f.length / 3)) && d < bestD) [best, bestD] = [id, d];
-    }
+    const forms = [e.name, ...e.aliases];
+    const d = Math.min(
+      ...forms.map((f) => normalize(f)).map((f) => near(f, Math.max(2, Math.floor(f.length / 3)))),
+      ...forms.flatMap((f) => f.split(/[\s-]+/)).map(normalize).map((w) => near(w, allowed(w.length))),
+    );
+    if (d < bestD) [best, bestD] = [[id], d];
+    else if (d === bestD && d < Infinity) best.push(id);
   }
-  return best;
+  return best.length === 1 ? best[0] : null;
 }
