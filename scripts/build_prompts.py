@@ -25,7 +25,7 @@ NICKNAMES = {
     'malphite': ['malph'], 'shyvana': ['shyv'], 'aurelion': [], 'lee-sin': ['lee'], 'tahm-kench': ['tahm'],
     'blade-of-the-ruined-king': ['botrk', 'bork'], 'infinity-edge': ['ie'], 'guardian-angel': ['ga'],
     'bloodthirster': ['bt'], 'deaths-dance': ['dd'], 'lord-dominiks-regards': ['ldr'], 'rabadons-deathcap': ['rabadon', 'deathcap'],
-    'zhonyas-hourglass': ['zhonya', 'zhonyas'], 'black-cleaver': ['bc', 'cleaver'], 'trinity-force': ['triforce', 'tf item'],
+    'zhonyas-hourglass': ['zhonya', 'zhonyas', 'stasis'], 'rod-of-ages': ['roa'], 'black-cleaver': ['bc', 'cleaver'], 'trinity-force': ['triforce', 'tf item'],
 }
 
 

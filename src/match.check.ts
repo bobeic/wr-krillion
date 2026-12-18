@@ -23,4 +23,21 @@ assert.equal(suggest('miss for', E), 'miss-fortune'); // prefix
 assert.equal(suggest('mis fotrune', E), 'miss-fortune'); // too far for resolve, close enough to hint
 assert.equal(resolve('mis fotrune', E), null);
 assert.equal(suggest('zzzzzz', E), null);
+const I = {
+  maw: { name: 'Maw of Malmortius', aliases: [] },
+  garg: { name: 'Gargoyle Stoneplate', aliases: [] },
+  ie: { name: 'Infinity Edge', aliases: ['ie'] },
+  iorb: { name: 'Infinity Orb', aliases: [] },
+  oorb: { name: 'Oblivion Orb', aliases: [] },
+  null: { name: 'Null-Magic Mantle', aliases: [] },
+};
+assert.equal(suggest('maw', I), 'maw');
+assert.equal(suggest('malmortius', I), 'maw'); // later word
+assert.equal(suggest('stoneplate', I), 'garg');
+assert.equal(suggest('stonplate', I), 'garg'); // misspelt word
+assert.equal(suggest('stoneplat', I), 'garg'); // start of a word
+assert.equal(suggest('magic', I), 'null'); // hyphenated word
+assert.equal(suggest('infinity', I), null); // shared word: no hint
+assert.equal(suggest('orb', I), null);
+assert.equal(suggest('off', I), null); // short words need an exact match
 console.log('suggest ok');
