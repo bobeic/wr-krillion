@@ -85,15 +85,15 @@ def load():
 def tiers(answers, pop):
     """answers: ids. pop: id -> popularity (higher = more obvious). Returns [[id, tier]] most obvious first."""
     order = sorted(answers, key=lambda a: -pop.get(a, 0))
-    n = len(order)
-    out = []
-    for i, a in enumerate(order):
-        f = i / n
-        out.append([a, 'Iron' if f < .4 else 'Gold' if f < .7 else 'Master' if f < .9 else 'Challenger'])
     # The Rank 1 answer: the rarest one somebody actually plays/builds, so it's findable (Krillion picks for fun too).
-    played = [x for x in out if pop.get(x[0], 0) > 0] or out
-    played[-1][1] = 'Rank 1'
-    return out
+    top = ([a for a in order if pop.get(a, 0) > 0] or order)[-1]
+    rest = [a for a in order if a != top]
+    # The rest split ~35/28/22/15, at least one in each tier, so every prompt has a Challenger answer.
+    m = len(rest)
+    gold, master, chal = (max(1, round(m * w)) for w in (.28, .22, .15))
+    iron = m - gold - master - chal
+    names = ['Iron'] * iron + ['Gold'] * gold + ['Master'] * master + ['Challenger'] * chal
+    return [[a, t] for a, t in zip(rest, names)] + [[top, 'Rank 1']]
 
 
 def main():
